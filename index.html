@@ -534,7 +534,7 @@ function lockScreen(err) {
     try { const r = await unlock(c); D = r.data; SS.set('code', c.trim()); ME = r.who || ''; SS.set('me', ME); boot(); }
     catch (e) { lockScreen('Name not recognised. Use your full name as on the schedule, e.g. first name, middle name and surname.'); }
   };
-  $('#ub').onclick = go; $('#ac').onkeydown = e => e.key === 'Enter' && go();
+  $('#ub').onclick = go; $('#ac').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
 }
 function boot() { applyOverrides(); render(); syncServer(); clearInterval(boot.t); boot.t = setInterval(() => { if (document.visibilityState === 'visible') { syncServer(); if (TAB === 'mine' || TAB === 'live') render(); } }, 60000); }
 (async () => {
