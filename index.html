@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>COE Exams Officers</title>
+<title>Mid-semester Invigilation and Floor Coordination Duties, 2026/2027 Academic Year</title>
 <meta name="theme-color" content="#f5f5f7">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -97,7 +97,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 </style>
 </head>
 <body>
-<header><div><h1>COE Exams Officers</h1><div class="sub" id="hsub">Invigilation and floor coordination</div></div><div class="row" style="gap:0"><span class="hclk" id="hclk"></span><div class="av hide" id="av"></div></div></header>
+<header><div style="min-width:0"><h1 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Mid-semester Invigilation and Floor Coordination Duties, 2026/2027 Academic Year</h1><div class="sub" id="hsub">College of Engineering</div></div><div class="row" style="gap:0"><span class="hclk" id="hclk"></span><div class="av hide" id="av"></div></div></header>
 <main id="app"><div class="empty">Loading…</div></main>
 <nav id="nav" class="hide"></nav>
 <div class="scrim hide" id="scrim"></div><div class="sheet" id="sheet"></div>
@@ -233,7 +233,7 @@ function drawNav() {
 }
 function render() {
   if (!D) return; drawNav();
-  $('#hsub').textContent = ME || 'Invigilation and floor coordination';
+  $('#hsub').textContent = ME || 'College of Engineering';
   const av = $('#av'); if (ME) { av.textContent = ME.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase(); av.classList.remove('hide'); } else av.classList.add('hide');
   $('#hclk').classList.toggle('hide', TAB === 'mine');
   if (!ME) return pickMe();
@@ -484,7 +484,7 @@ function viewMore() {
 }
 function lockScreen(err) {
   $('#nav').classList.add('hide');
-  app.innerHTML = `<section class="hello"><div class="eyebrow">College of Engineering</div><h1 class="ttl" style="margin-top:6px">Your exam duties.<br><span style="color:var(--faint)">In real time.</span></h1></section><div class="card"><div class="muted">Type your full name as it appears on the floor coordinators schedule. Order and titles do not matter. You will be asked each time you open the link.</div>
+  app.innerHTML = `<section class="hello"><div class="eyebrow">College of Engineering</div><h1 class="ttl" style="margin-top:6px">Mid-semester Invigilation and Floor Coordination Duties<br><span style="color:var(--faint)">2026/2027 Academic Year</span></h1></section><div class="card"><div class="muted">Type your full name as it appears on the floor coordinators schedule. Order and titles do not matter. You will be asked each time you open the link.</div>
   <label>Full name</label><input id="ac" autocomplete="name" autocapitalize="words" placeholder="e.g. Samuel Osah">${err ? `<div style="color:var(--bad);margin-top:6px">${esc(err)}</div>` : ''}
   <div class="gap"></div><button class="btn pri block" id="ub">Open my duties</button></div>`;
   const go = async () => {
