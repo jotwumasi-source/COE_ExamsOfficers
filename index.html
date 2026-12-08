@@ -140,6 +140,7 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}td,th{text-align:left
 .hello{padding:26px 0 4px}.eyebrow{font-size:13px;font-weight:500;color:var(--purple);text-transform:uppercase;letter-spacing:.06em}
 @media (max-width:759px){.deco{display:none}}
 @media (max-width:520px){.hero .big{font-size:34px}.ttl{font-size:34px}header .pill.hide-s{display:none}}
+.verse{margin:22px 0 10px;padding:22px 22px 18px;background:var(--panel);border-left:4px solid var(--yellow);border-radius:var(--r)}.verse .vk{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--purple)}.verse blockquote{margin:10px 0 12px;font:400 23px/1.3 var(--disp);letter-spacing:-.02em;color:var(--ink)}.verse blockquote:before{content:"\201C"}.verse blockquote:after{content:"\201D"}.verse figcaption{font-weight:600;font-size:14px}.verse figcaption span{font-weight:500;color:var(--mute);margin-left:4px}.verse .vn{font-size:10.5px;line-height:1.4;color:var(--faint);margin-top:12px}.lsc{font-variant:small-caps;letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -149,7 +150,7 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}td,th{text-align:left
 <nav id="nav" class="hide"></nav>
 <div class="scrim hide" id="scrim"></div><div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=8"></script>
+<script src="config.js?v=9"></script>
 <script>
 'use strict';
 /* ---------- helpers ---------- */
@@ -594,11 +595,19 @@ function viewMore() {
   bindOffice('inc', () => { const t = q('it').value.trim(); if (t.length < 5) { toast('Describe what happened'); return ''; } const c = currentSlot(); return `EXAM INCIDENT\n${fmtDay(c.d)}, ${sessLabel(c.s)}\nRoom: ${q('ir').value || 'not given'}\n${t}\n— ${ME}`; });
   if (q('is')) q('is').onclick = async () => { const c = currentSlot(); try { await api('incident', { d: c.d, s: c.s, room: q('ir').value, text: q('it').value }); toast('Report sent'); q('it').value = ''; } catch (x) { toast(x.message); } };
 }
+/* Verse of the day (Proverbs, NLT), changes at midnight Accra time. Text verified against Bible Gateway. */
+const VERSES = [["Proverbs 16:3", "Commit your actions to the Lord, and your plans will succeed."], ["Proverbs 21:5", "Good planning and hard work lead to prosperity, but hasty shortcuts lead to poverty."], ["Proverbs 16:9", "We can make our plans, but the Lord determines our steps."], ["Proverbs 15:22", "Plans go wrong for lack of advice; many advisers bring success."], ["Proverbs 3:5-6", "Trust in the Lord with all your heart; do not depend on your own understanding. Seek his will in all you do, and he will show you which path to take."], ["Proverbs 24:27", "Do your planning and prepare your fields before building your house."], ["Proverbs 4:7", "Getting wisdom is the wisest thing you can do! And whatever else you do, develop good judgment."], ["Proverbs 19:21", "You can make many plans, but the Lord’s purpose will prevail."], ["Proverbs 11:3", "Honesty guides good people; dishonesty destroys treacherous people."], ["Proverbs 2:6", "For the Lord grants wisdom! From his mouth come knowledge and understanding."], ["Proverbs 20:18", "Plans succeed through good counsel; don’t go to war without wise advice."], ["Proverbs 18:15", "Intelligent people are always ready to learn. Their ears are open for knowledge."], ["Proverbs 10:9", "People with integrity walk safely, but those who follow crooked paths will be exposed."], ["Proverbs 13:4", "Lazy people want much but get little, but those who work hard will prosper."], ["Proverbs 21:31", "The horse is prepared for the day of battle, but the victory belongs to the Lord."], ["Proverbs 14:23", "Work brings profit, but mere talk leads to poverty!"], ["Proverbs 22:29", "Do you see any truly competent workers? They will serve kings rather than working for ordinary people."]];
+function verseHtml() {
+  const day = Math.floor(now().getTime() / 864e5), v = VERSES[((day % VERSES.length) + VERSES.length) % VERSES.length];
+  const txt = esc(v[1]).replace(/\bLord\b/g, '<span class="lsc">Lord</span>');
+  return `<figure class="verse"><div class="vk">Verse of the day</div><blockquote>${txt}</blockquote><figcaption>${v[0]} <span>NLT</span></figcaption>
+  <div class="vn">Scripture quotations are taken from the Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Inc., Carol Stream, Illinois 60188. All rights reserved.</div></figure>`;
+}
 function lockScreen(err) {
   $('#nav').classList.add('hide');
   app.innerHTML = `<section class="hello"><div class="eyebrow">College of Engineering</div><h1 class="ttl" style="margin-top:6px">Mid-semester Invigilation and Floor Coordination Duties<br><span style="color:var(--faint)">2026/2027 Academic Year</span></h1></section><div class="card"><div class="muted">Type your full name as it appears on the floor coordinators schedule. Order and titles do not matter. You will be asked each time you open the link.</div>
   <label>Full name</label><input id="ac" autocomplete="name" autocapitalize="words" placeholder="e.g. Samuel Osah">${err ? `<div style="color:var(--bad);margin-top:6px">${esc(err)}</div>` : ''}
-  <div class="gap"></div><button class="btn pri block" id="ub">Open my duties</button></div>`;
+  <div class="gap"></div><button class="btn pri block" id="ub">Open my duties</button></div>${verseHtml()}`;
   const go = async () => {
     const c = $('#ac').value; if (!c.trim()) return; $('#ub').disabled = true; $('#ub').textContent = 'Opening…';
     try { const r = await unlock(c); D = r.data; SS.set('code', c.trim()); ME = r.who || ''; SS.set('me', ME); TAB = 'mine'; LS.set('tab', TAB); boot(); }
