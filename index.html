@@ -531,7 +531,7 @@ function lockScreen(err) {
   <div class="gap"></div><button class="btn pri block" id="ub">Open my duties</button></div>`;
   const go = async () => {
     const c = $('#ac').value; if (!c.trim()) return; $('#ub').disabled = true; $('#ub').textContent = 'Opening…';
-    try { const r = await unlock(c); D = r.data; SS.set('code', c.trim()); ME = r.who || ''; SS.set('me', ME); boot(); }
+    try { const r = await unlock(c); D = r.data; SS.set('code', c.trim()); ME = r.who || ''; SS.set('me', ME); TAB = 'mine'; LS.set('tab', TAB); boot(); }
     catch (e) { lockScreen('Name not recognised. Use your full name as on the schedule, e.g. first name, middle name and surname.'); }
   };
   $('#ub').onclick = go; $('#ac').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
