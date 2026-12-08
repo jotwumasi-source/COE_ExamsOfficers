@@ -102,7 +102,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 <nav id="nav" class="hide"></nav>
 <div class="scrim hide" id="scrim"></div><div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script>
 'use strict';
 /* ---------- helpers ---------- */
@@ -113,7 +113,11 @@ const toast = (m, ms) => { const t = $('#toast'); t.textContent = m; t.style.dis
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const CFG = window.COE_CONFIG || {};
 const API = CFG.apiUrl || '';
-let D = null, ME = LS.get('me', ''), TAB = LS.get('tab', 'mine'), OVR = LS.get('ovr', []), CK = {}, REQS = [], PROFILE = null;
+/* Name is asked every time the link is opened: identity lives only in this tab's session. Email token is kept per officer. */
+const SS = { get(k, d) { try { const v = sessionStorage.getItem('coe_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { sessionStorage.setItem('coe_' + k, JSON.stringify(v)); } catch (e) { } } };
+['code', 'me', 'tok'].forEach(k => { try { localStorage.removeItem('coe_' + k); } catch (e) { } });
+const TOK = () => ME ? LS.get('tok_' + ME, '') : '', TOKSET = v => { if (ME) LS.set('tok_' + ME, v); };
+let D = null, ME = SS.get('me', ''), TAB = LS.get('tab', 'mine'), OVR = LS.get('ovr', []), CK = {}, REQS = [], PROFILE = null;
 
 /* Ghana is UTC+0 all year, so schedule times are UTC. */
 const tOf = (d, hm) => new Date(d + 'T' + hm + ':00Z');
@@ -203,17 +207,17 @@ function gcalLink(u) {
 /* ---------- backend (optional) ---------- */
 async function api(action, params) {
   if (!API) throw new Error('offline');
-  const q = new URLSearchParams(Object.assign({ action, token: LS.get('tok', '') }, params || {}));
+  const q = new URLSearchParams(Object.assign({ action, token: TOK() }, params || {}));
   const r = await fetch(API + '?' + q.toString());
   const j = await r.json(); if (j.error) throw new Error(j.error); return j;
 }
 async function syncServer() {
-  if (!API || !LS.get('tok', '')) return;
+  if (!API || !TOK()) return;
   try {
     const j = await api('sync');
     OVR = j.overrides || []; LS.set('ovr', OVR); CK = j.checkins || {}; REQS = j.requests || []; PROFILE = j.profile || null;
     applyOverrides(); render();
-  } catch (e) { if (/token/i.test(e.message)) { LS.set('tok', ''); } }
+  } catch (e) { if (/token/i.test(e.message)) { TOKSET(''); } }
 }
 
 /* ---------- views ---------- */
@@ -240,7 +244,7 @@ function pickMe() {
   app.innerHTML = `<h1 class="ttl">View as</h1><p class="lede">Admin access. Choose an officer.</p><div class="card">
   <select id="me"><option value="">Select…</option>${D.officers.map(o => `<option>${esc(o)}</option>`).join('')}</select>
   <div class="gap"></div><button class="btn pri block" id="go">Continue</button></div>`;
-  $('#go').onclick = () => { const v = $('#me').value; if (!v) return toast('Choose a name'); ME = v; LS.set('me', ME); TAB = 'mine'; render(); };
+  $('#go').onclick = () => { const v = $('#me').value; if (!v) return toast('Choose a name'); ME = v; SS.set('me', ME); TAB = 'mine'; render(); };
 }
 /* ---------- clock ---------- */
 const accra = (o) => now().toLocaleString('en-GB', Object.assign({ timeZone: 'Africa/Accra' }, o));
@@ -308,7 +312,7 @@ function showDuty(u) {
     body = `<div class="kv"><div class="k">Rooms you supervise</div><table>${roomsOfFloor(u.f).map(r => `<tr><td style="width:70px"><b>${esc(r.room)}</b></td><td>${r.none ? '<span class="muted">No paper this session</span>' :
       r.inv.map(n => `<span class="chip ${ck(n) ? 'ck' : ''}">${esc(n)}${ck(n) ? ' ✓' : ''}</span>`).join('') + `<div class="muted" style="margin-top:4px">Attendants: ${esc(r.att.join(', ') || 'none')}</div>`}</td></tr>`).join('')}</table></div>`;
   }
-  const canCk = API && LS.get('tok', '') && t >= new Date(st - 60 * 60000) && t <= en, ckd = ck(ME);
+  const canCk = API && TOK() && t >= new Date(st - 60 * 60000) && t <= en, ckd = ck(ME);
   openSheet(`<span class="tag ${u.kind}">${u.kind === 'inv' ? 'Invigilation' : 'Floor coordination'}</span>${cov ? ' <span class="tag warn">Covering for ' + esc(cov.from) + '</span>' : ''}
     <h3>${esc(u.kind === 'inv' ? u.room : u.rooms.join(' / '))}</h3>
     <div class="muted" style="font-size:16px">${fmtDay(u.d)} · ${fmtT(S(u.s)[0])} – ${fmtT(S(u.s)[1])} · Session ${u.s}</div>
@@ -417,10 +421,10 @@ function viewCover() {
    ${u ? `<label>Free officers in ${sessLabel(u.s)}</label><div>${free.map(f => `<span class="chip">${esc(f.o)} <span class="muted">(${f.n})</span></span>`).join('') || '<span class="muted">Nobody is free in this session.</span>'}</div>
    <div class="muted" style="font-size:12px">(n) = total duties, for fairness.</div>
    <label>Reason (optional, shown to colleagues)</label><input id="why" maxlength="140" placeholder="e.g. clashing faculty meeting">
-   <div class="row" style="margin-top:10px">${API && LS.get('tok', '') ? `<button class="btn pri" id="send">Ask free officers by email</button>` : ''}
-   <button class="btn ${API && LS.get('tok', '') ? '' : 'pri'}" id="wa">Share on WhatsApp (group or person)</button><button class="btn" id="cp">Copy message</button></div>
+   <div class="row" style="margin-top:10px">${API && TOK() ? `<button class="btn pri" id="send">Ask free officers by email</button>` : ''}
+   <button class="btn ${API && TOK() ? '' : 'pri'}" id="wa">Share on WhatsApp (group or person)</button><button class="btn" id="cp">Copy message</button></div>
    <label>Tell the College Exams Office</label><div class="row">${officeBtns('cov')}</div>
-   ${API && !LS.get('tok', '') ? '<div class="muted" style="margin-top:6px">Turn on email reminders under More to send requests from the app.</div>' : ''}` : ''}</div>` +
+   ${API && !TOK() ? '<div class="muted" style="margin-top:6px">Turn on email reminders under More to send requests from the app.</div>' : ''}` : ''}</div>` +
     (API ? `<h2>Open requests</h2>` + (open.length ? open.map(r => `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(r.from)}</b><span class="muted">${fmtDay(r.d)} S${r.s}</span></div>
      <div>${esc(r.title)}</div>${r.reason ? `<div class="muted">“${esc(r.reason)}”</div>` : ''}
      <div class="row" style="margin-top:8px">${r.from === ME ? `<button class="btn sm" data-cancel="${esc(r.id)}">Withdraw</button>` : (busy(ME, r.d, r.s) ? '<span class="muted">You are busy in this session</span>' : `<button class="btn sm pri" data-accept="${esc(r.id)}">I'll cover this</button>`)}</div></div>`).join('') : '<div class="card muted">No open requests.</div>') +
@@ -450,7 +454,7 @@ function bindOffice(id, msgFn) { app.querySelectorAll(`[data-wa="${id}"]`).forEa
 function viewMore() {
   const rows = D.officers.map(o => { const l = dutiesOf(o); return { o, i: l.filter(u => u.kind === 'inv').length, c: l.filter(u => u.kind === 'crd').length }; }).sort((a, b) => (b.i + b.c) - (a.i + a.c));
   const mx = Math.max(...rows.map(r => r.i + r.c));
-  const tok = LS.get('tok', '');
+  const tok = TOK();
   app.innerHTML = `<h1 class="ttl">More</h1><h2>Email reminders</h2><div class="card">${!API ? '<div class="muted">Email reminders and live updates start once the college server link is switched on.</div>' :
     tok ? `<div>Reminders go to <b>${esc(PROFILE && PROFILE.email || '…')}</b>.</div>
       <label><input type="checkbox" id="r1" style="width:auto" ${!PROFILE || PROFILE.evening !== false ? 'checked' : ''}> Evening summary of tomorrow's duties (6 pm)</label>
@@ -464,28 +468,28 @@ function viewMore() {
    <h2>College Exams Office</h2><div class="card">${OFFICE().map(o => `<div class="row" style="justify-content:space-between;margin:4px 0"><div><b>${esc(o.name)}</b><br><span class="muted">${esc(o.role)}</span></div>
      <div class="row"><a class="btn sm" href="${waTo(o.phone, '')}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm" href="tel:+${esc(o.phone)}">Call</a></div></div>`).join('')}</div>
    <h2>Workload</h2><div class="card"><table><tr><th>Officer</th><th>Inv.</th><th>Floor</th><th></th></tr>${rows.map(r => `<tr${r.o === ME ? ' style="font-weight:650"' : ''}><td>${esc(r.o)}</td><td>${r.i}</td><td>${r.c}</td><td style="width:30%"><span class="bar" style="width:${Math.round(100 * (r.i + r.c) / mx)}%"></span></td></tr>`).join('')}</table></div>
-   <h2>This device</h2><div class="card"><div>Signed in as <b>${esc(ME)}</b></div><div class="row" style="margin-top:8px">${/^coe-/i.test(LS.get('code', '')) ? '<button class="btn sm" id="sw">View as another officer</button>' : ''}<button class="btn sm" id="lk">Sign out of this device</button></div>
+   <h2>This device</h2><div class="card"><div>Signed in as <b>${esc(ME)}</b></div><div class="row" style="margin-top:8px">${/^coe-/i.test(SS.get('code', '')) ? '<button class="btn sm" id="sw">View as another officer</button>' : ''}<button class="btn sm" id="lk">Sign out</button></div>
    <div class="muted" style="margin-top:8px">Add to home screen: in Chrome tap ⋮ then <i>Add to Home screen</i>; on iPhone tap Share then <i>Add to Home Screen</i>.</div>
    <div class="muted" style="margin-top:6px">Schedule source: Final Invigilation Schedule and Floor Coordinators Schedule, December 2026.</div></div>`;
   app.onclick = null;
-  if ($('#sw')) $('#sw').onclick = () => { ME = ''; LS.set('me', ''); LS.set('tok', ''); render(); };
-  $('#lk').onclick = () => { LS.set('code', ''); LS.set('me', ''); LS.set('tok', ''); location.reload(); };
+  if ($('#sw')) $('#sw').onclick = () => { ME = ''; SS.set('me', ''); render(); };
+  $('#lk').onclick = () => { SS.set('code', ''); SS.set('me', ''); location.reload(); };
   const q = id => document.getElementById(id);
   if (q('reg')) q('reg').onclick = async () => { const em = q('em').value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) return toast('Enter a valid email'); try { await api('register', { name: ME, email: em, code: D.serverCode || '' }); q('vf').classList.remove('hide'); toast('Code sent. Check your inbox (and spam).', 4000); } catch (x) { toast(x.message); } };
-  if (q('ver')) q('ver').onclick = async () => { try { const j = await api('verify', { name: ME, otp: q('vc').value.trim() }); LS.set('tok', j.token); toast('Reminders on'); await syncServer(); viewMore(); } catch (x) { toast(x.message); } };
+  if (q('ver')) q('ver').onclick = async () => { try { const j = await api('verify', { name: ME, otp: q('vc').value.trim() }); TOKSET(j.token); toast('Reminders on'); await syncServer(); viewMore(); } catch (x) { toast(x.message); } };
   if (q('sv')) q('sv').onclick = async () => { try { await api('prefs', { evening: q('r1').checked ? 1 : 0, hour: q('r2').checked ? 1 : 0 }); toast('Saved'); await syncServer(); } catch (x) { toast(x.message); } };
-  if (q('lo')) q('lo').onclick = () => { LS.set('tok', ''); PROFILE = null; viewMore(); };
+  if (q('lo')) q('lo').onclick = () => { TOKSET(''); PROFILE = null; viewMore(); };
   bindOffice('inc', () => { const t = q('it').value.trim(); if (t.length < 5) { toast('Describe what happened'); return ''; } const c = currentSlot(); return `EXAM INCIDENT\n${fmtDay(c.d)}, ${sessLabel(c.s)}\nRoom: ${q('ir').value || 'not given'}\n${t}\n— ${ME}`; });
   if (q('is')) q('is').onclick = async () => { const c = currentSlot(); try { await api('incident', { d: c.d, s: c.s, room: q('ir').value, text: q('it').value }); toast('Report sent'); q('it').value = ''; } catch (x) { toast(x.message); } };
 }
 function lockScreen(err) {
   $('#nav').classList.add('hide');
-  app.innerHTML = `<section class="hello"><div class="eyebrow">College of Engineering</div><h1 class="ttl" style="margin-top:6px">Your exam duties.<br><span style="color:var(--faint)">In real time.</span></h1></section><div class="card"><div class="muted">Type your full name as it appears on the floor coordinators schedule. Order and titles do not matter. You only do this once on each device.</div>
+  app.innerHTML = `<section class="hello"><div class="eyebrow">College of Engineering</div><h1 class="ttl" style="margin-top:6px">Your exam duties.<br><span style="color:var(--faint)">In real time.</span></h1></section><div class="card"><div class="muted">Type your full name as it appears on the floor coordinators schedule. Order and titles do not matter. You will be asked each time you open the link.</div>
   <label>Full name</label><input id="ac" autocomplete="name" autocapitalize="words" placeholder="e.g. Samuel Osah">${err ? `<div style="color:var(--bad);margin-top:6px">${esc(err)}</div>` : ''}
   <div class="gap"></div><button class="btn pri block" id="ub">Open my duties</button></div>`;
   const go = async () => {
     const c = $('#ac').value; if (!c.trim()) return; $('#ub').disabled = true; $('#ub').textContent = 'Opening…';
-    try { const r = await unlock(c); D = r.data; LS.set('code', c.trim()); if (r.who) { ME = r.who; LS.set('me', ME); } boot(); }
+    try { const r = await unlock(c); D = r.data; SS.set('code', c.trim()); ME = r.who || ''; SS.set('me', ME); boot(); }
     catch (e) { lockScreen('Name not recognised. Use your full name as on the schedule, e.g. first name, middle name and surname.'); }
   };
   $('#ub').onclick = go; $('#ac').onkeydown = e => e.key === 'Enter' && go();
@@ -493,8 +497,8 @@ function lockScreen(err) {
 function boot() { applyOverrides(); render(); syncServer(); clearInterval(boot.t); boot.t = setInterval(() => { if (document.visibilityState === 'visible') { syncServer(); if (TAB === 'mine' || TAB === 'live') render(); } }, 60000); }
 (async () => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
-  const c = LS.get('code', ''); if (!c) return lockScreen();
-  try { const r = await unlock(c); D = r.data; if (r.who && !ME) { ME = r.who; LS.set('me', ME); } boot(); } catch (e) { LS.set('code', ''); lockScreen(); }
+  const c = SS.get('code', ''); if (!c) return lockScreen();
+  try { const r = await unlock(c); D = r.data; if (r.who) { ME = r.who; SS.set('me', ME); } boot(); } catch (e) { SS.set('code', ''); lockScreen(); }
 })();
 </script>
 </body>
