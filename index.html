@@ -223,7 +223,7 @@ body.on-cover{background:#07080b}body.on-cover header,body.on-cover nav{display:
 <nav id="nav" class="hide"></nav>
 <div class="scrim hide" id="scrim"></div><div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=11"></script>
+<script src="config.js?v=12"></script>
 <script>
 'use strict';
 /* ---------- helpers ---------- */
@@ -342,15 +342,17 @@ async function syncServer() {
 }
 
 /* ---------- views ---------- */
-const NAV = [['mine', 'My duties', '<path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>'],
+const NAV = [['home', 'Home', '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>'],
+['mine', 'My duties', '<path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>'],
 ['live', 'Live', '<circle cx="12" cy="12" r="3"/><path d="M5 12a7 7 0 0 1 14 0M2 12a10 10 0 0 1 20 0"/>'],
 ['find', 'Find', '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'],
 ['cover', 'Cover', '<path d="M16 11a4 4 0 1 0-8 0M3 21a9 9 0 0 1 18 0M19 4v6M16 7h6"/>'],
 ['more', 'More', '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>']];
+function goHome() { if (typeof SHEET_OPEN !== 'undefined' && SHEET_OPEN) closeSheet(); clearInterval(boot.t); SS.set('code', ''); SS.set('me', ''); ME = ''; D = null; lockScreen(); }
 function drawNav() {
   const n = $('#nav'); n.classList.remove('hide');
   n.innerHTML = NAV.map(([k, l, p]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${l}</button>`).join('');
-  n.onclick = e => { const b = e.target.closest('button'); if (!b) return; TAB = b.dataset.tab; LS.set('tab', TAB); render(); scrollTo(0, 0); };
+  n.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.tab === 'home') return goHome(); TAB = b.dataset.tab; LS.set('tab', TAB); render(); scrollTo(0, 0); };
 }
 function render() {
   if (!D) return; drawNav();
