@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mid-semester Invigilation and Floor Coordination Duties, 2026/2027 Academic Year</title>
 <meta name="theme-color" content="#f5f5f7">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -15,7 +17,9 @@
 @media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#a1a1a6;--faint:#86868b;--line:rgba(255,255,255,.1);--fill:#2c2c2e;--fill2:#3a3a3c;
 --brand:#2997ff;--brand2:#47a5ff;--ok:#30d158;--warn:#ff9f0a;--bad:#ff453a;--chip:#2c2c2e;--inv:#2997ff;--crd:#7d7aff;--glass:rgba(22,22,23,.78);--shadow:none}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:-.022em;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-optical-sizing:auto;font-feature-settings:"cv11","ss01","ss03"}
+.search{position:relative;margin:6px 0 10px}.search svg{position:absolute;left:14px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--faint)}.search input{padding-left:44px;border-radius:14px;background:var(--fill2);border-color:transparent;font-size:17px}
+.search input:focus{background:var(--card)}input[type=search]::-webkit-search-cancel-button{cursor:pointer}
 button{font:inherit;color:inherit;letter-spacing:inherit}
 header{position:sticky;top:0;z-index:5;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);
  padding:max(10px,env(safe-area-inset-top)) 20px 10px;display:flex;align-items:center;justify-content:space-between}
@@ -102,7 +106,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 <nav id="nav" class="hide"></nav>
 <div class="scrim hide" id="scrim"></div><div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <script>
 'use strict';
 /* ---------- helpers ---------- */
@@ -376,9 +380,9 @@ function viewLive() {
   const ck = n => CK[sel.d + '|' + sel.s + '|' + n];
   const isLive = cur.d === sel.d && cur.s === sel.s && cur.live;
   const loose = rs.filter(r => !fl.some(f => f.rooms.includes(r.room)));
-  const roomRow = r => `<tr><td><b>${esc(r.room)}</b></td><td>${r.none ? '<span class="muted">no paper</span>' : r.inv.map(n => `<span class="chip ${n === ME ? 'me' : ''} ${ck(n) ? 'ck' : ''}">${esc(n)}${ck(n) ? ' ✓' : ''}</span>`).join('')}</td></tr>`;
+  const roomRow = r => `<tr><td><b>${esc(r.room)}</b></td><td>${r.none ? '<span class="muted">no paper</span>' : r.inv.map(n => `<span class="chip ${n === ME ? 'me' : ''} ${ck(n) ? 'ck' : ''}">${esc(n)}${ck(n) ? ' ✓' : ''}</span>`).join('') + (r.att.length ? `<div class="muted" style="font-size:13px;margin-top:3px">Attendants: ${esc(r.att.join(', '))}</div>` : '')}</td></tr>`;
   app.innerHTML = `<h1 class="ttl">Live</h1><p class="lede">Every floor, every room, any session.</p><div class="card">${sessPicker(sel)}<div class="muted" style="margin-top:4px">${isLive ? '<span class="tag ok">LIVE</span> ' : ''}${sessLabel(sel.s)} · ${rs.length} rooms</div>
-   <input id="lf" placeholder="Filter by name or room" style="margin-top:8px"></div>` +
+   <input id="lf" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Filter this session by name or room" style="margin-top:12px"></div><div id="lfm"></div>` +
     (fl.length ? '' : `<div class="card muted">No floor coordinators are scheduled for session ${sel.s}. Rooms in use are listed below.</div>`) +
     fl.map(f => `<div class="card lv"><div class="row" style="justify-content:space-between"><b>${esc(f.rooms.join(' / '))}</b><span class="chip ${f.coord === ME ? 'me' : ''}">${esc(f.coord)}${f.cover ? ' (covering)' : ''}</span></div>
      <table style="margin-top:6px">${roomsOfFloor(f).map(roomRow).join('')}</table>
@@ -388,26 +392,64 @@ function viewLive() {
   fl.filter(f => f.coord === ME).forEach(f => bindOffice('fl' + FLOORS.indexOf(f), () => `Floor ${f.rooms.join(' / ')}, ${fmtDay(f.d)}, ${sessLabel(f.s)}:\n[describe the problem, e.g. invigilator absent in room …]\n— ${ME} (floor coordinator)`));
   $('#pd').onchange = e => { LSEL = { d: e.target.value, s: sel.s }; viewLive(); };
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { LSEL = { d: sel.d, s: +b.dataset.s }; viewLive(); });
-  $('#lf').oninput = e => { const q = e.target.value.toLowerCase(); app.querySelectorAll('.lv').forEach(c => c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none'); };
+  const lf = () => { const q = $('#lf').value.trim(); let n = 0; app.querySelectorAll('.lv').forEach(c => { const ok = !q || matches(c.textContent, q); c.style.display = ok ? '' : 'none'; n += ok; });
+    $('#lfm').innerHTML = q && !n ? `<div class="card empty">No one matching “${esc(q)}” in this session.<br><button class="btn sm pri" id="lfgo" style="margin-top:10px">Search all sessions</button></div>` : '';
+    const g = $('#lfgo'); if (g) g.onclick = () => { FQ = q; TAB = 'find'; LS.set('tab', TAB); render(); scrollTo(0, 0); }; };
+  ['input', 'keyup', 'search'].forEach(ev => $('#lf').addEventListener(ev, lf));
   app.onclick = null;
 }
+let FQ = '';
+const fmtShort = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const toks = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+const matches = (name, q) => { const n = ' ' + toks(name).join(' '); return toks(q).every(t => n.includes(' ' + t) || n.includes(t)); };
+function personSlots(name) {
+  const out = [];
+  ROOMS.forEach(r => {
+    if (r.inv.includes(name)) out.push({ d: r.d, s: r.s, role: 'Invigilator', where: r.room, sub: [r.inv.filter(n => n !== name).length ? 'With ' + r.inv.filter(n => n !== name).join(', ') : '', r.coord ? 'Coordinator: ' + r.coord : ''].filter(Boolean).join(' · ') });
+    if (r.att.includes(name)) out.push({ d: r.d, s: r.s, role: 'Attendant', where: r.room, sub: 'Invigilators: ' + r.inv.join(', ') });
+  });
+  FLOORS.forEach(f => { if (f.coord === name) out.push({ d: f.d, s: f.s, role: 'Floor coordinator', where: f.rooms.join(' / '), sub: roomsOfFloor(f).map(r => r.room + (r.none ? ' (no paper)' : ': ' + r.inv.join(', '))).join(' · ') }); });
+  return out.sort((a, b) => a.d.localeCompare(b.d) || a.s - b.s);
+}
+function slotRows(list) {
+  const t = now(), by = {}; list.forEach(x => (by[x.d] = by[x.d] || []).push(x));
+  return Object.keys(by).map(d => `<div class="dayh">${fmtDay(d)}<span>${by[d].length}</span></div><div class="list">${by[d].map(x => {
+    const past = t > endOf(x.d, x.s), live = t >= startOf(x.d, x.s) && !past;
+    return `<div class="drow ${x.role === 'Floor coordinator' ? 'crd' : ''} ${past ? 'past' : ''}" style="cursor:default">
+      <div class="tm"><b>${fmtT(S(x.s)[0]).replace(/ (am|pm)/, '')}</b><span>${fmtT(S(x.s)[0]).slice(-2)} · S${x.s}</span></div><div class="stripe"></div>
+      <div class="bd"><div class="tt">${esc(x.where)}</div><div class="sb">${live ? '<span class="dot"></span> Now · ' : ''}${esc(x.role)}</div>${x.sub ? `<div class="sb" style="font-size:13px;color:var(--faint);white-space:normal">${esc(x.sub)}</div>` : ''}</div></div>`;
+  }).join('')}</div>`).join('');
+}
 function viewFind() {
-  const names = [...new Set(ROOMS.flatMap(r => r.inv.concat(r.att)).concat(D.officers))].sort();
-  app.innerHTML = `<h1 class="ttl">Find</h1><p class="lede">Any invigilator, attendant, officer or room.</p><div class="card">
-   <input id="q" list="nl" placeholder="Type a name or room, e.g. PB014"><datalist id="nl">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div><div id="res"></div>`;
+  const people = [...new Set(ROOMS.flatMap(r => r.inv.concat(r.att)).concat(D.officers))].sort();
+  const rooms = [...new Set(ROOMS.map(r => r.room))].sort();
+  app.innerHTML = `<h1 class="ttl">Find</h1><p class="lede">Anyone on the schedule, or any room. See where they are, session by session.</p>
+   <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+   <input id="q" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Name or room, e.g. Osah or PB014" value="${esc(FQ)}"></div>
+   <div id="res"></div>`;
+  const res = $('#res');
+  const showPerson = (n, typed) => { if (!typed) { FQ = n; $('#q').value = n; } const sl = personSlots(n);
+    res.innerHTML = `<div class="card" style="padding:16px 20px"><div class="row" style="justify-content:space-between"><div><div style="font-size:22px;font-weight:700;letter-spacing:-.02em">${esc(n)}</div>
+      <div class="muted">${isOfficer(n) ? 'Exams officer · ' : ''}${sl.length} duty slot${sl.length === 1 ? '' : 's'}</div></div>${n === ME ? '<span class="tag inv">You</span>' : ''}</div></div>` + (sl.length ? slotRows(sl) : '<div class="card empty">No duties found.</div>'); };
+  const showRoom = (rm, typed) => { if (!typed) { FQ = rm; $('#q').value = rm; }
+    const sl = ROOMS.filter(r => r.room === rm).map(r => ({ d: r.d, s: r.s, role: 'Invigilators: ' + r.inv.join(', '), where: rm, sub: [r.att.length ? 'Attendants: ' + r.att.join(', ') : '', r.coord ? 'Coordinator: ' + r.coord : ''].filter(Boolean).join(' · ') }));
+    res.innerHTML = `<div class="card" style="padding:16px 20px"><div style="font-size:22px;font-weight:700;letter-spacing:-.02em">Room ${esc(rm)}</div><div class="muted">${sl.length} sessions</div></div>` + slotRows(sl); };
   const go = () => {
-    const q = $('#q').value.trim().toLowerCase(); if (q.length < 2) { $('#res').innerHTML = ''; return; }
-    const hits = [];
-    ROOMS.forEach(r => {
-      const inv = r.inv.filter(n => n.toLowerCase().includes(q)), att = r.att.filter(n => n.toLowerCase().includes(q));
-      if (r.room.toLowerCase() === q || r.room.toLowerCase().startsWith(q) && q.length > 2) hits.push({ r, who: 'Room ' + r.room, role: 'room' });
-      inv.forEach(n => hits.push({ r, who: n, role: 'Invigilator' })); att.forEach(n => hits.push({ r, who: n, role: 'Attendant' }));
-    });
-    FLOORS.forEach(f => { if (f.coord.toLowerCase().includes(q)) hits.push({ f, who: f.coord, role: 'Floor coordinator' }); });
-    hits.sort((a, b) => { const x = a.r || a.f, y = b.r || b.f; return x.d.localeCompare(y.d) || x.s - y.s; });
-    $('#res').innerHTML = hits.length ? `<div class="card"><table><tr><th>When</th><th>Who / role</th><th>Where</th></tr>${hits.slice(0, 200).map(h => { const x = h.r || h.f; return `<tr><td>${fmtDay(x.d).replace(/day/, '')}<br><span class="muted">S${x.s} ${fmtT(S(x.s)[0])}</span></td><td>${esc(h.who)}<br><span class="muted">${h.role === 'room' ? 'Inv: ' + esc(h.r.inv.join(', ')) : h.role}</span></td><td><b>${esc(h.r ? h.r.room : h.f.rooms.join(' / '))}</b>${h.r && h.r.coord ? `<br><span class="muted">Coord: ${esc(h.r.coord)}</span>` : ''}</td></tr>`; }).join('')}</table></div>` : '<div class="card muted">No match.</div>';
+    const q = $('#q').value.trim(); FQ = q;
+    if (!q) { res.innerHTML = `<div class="empty">Start typing. Results appear as you type.</div>`; return; }
+    const pr = people.filter(n => matches(n, q)), rr = rooms.filter(r => r.toLowerCase().replace(/\s/g, '').startsWith(q.toLowerCase().replace(/\s/g, '')));
+    const exactP = pr.find(n => n.toLowerCase() === q.toLowerCase()), exactR = rr.find(r => r.toLowerCase() === q.toLowerCase());
+    if (exactR) return showRoom(exactR, 1);
+    if (exactP || (pr.length === 1 && !rr.length)) return showPerson(exactP || pr[0], 1);
+    if (rr.length === 1 && !pr.length) return showRoom(rr[0], 1);
+    if (!pr.length && !rr.length) { res.innerHTML = `<div class="card empty">No one or no room matches “${esc(q)}”.<br><span style="font-size:14px">Try part of a name, e.g. a surname.</span></div>`; return; }
+    res.innerHTML = `<div class="list">${rr.slice(0, 6).map(r => `<button class="drow" data-room="${esc(r)}"><div class="bd"><div class="tt">Room ${esc(r)}</div><div class="sb">${ROOMS.filter(x => x.room === r).length} sessions</div></div><span class="chev">›</span></button>`).join('')}
+      ${pr.slice(0, 30).map(n => `<button class="drow" data-p="${esc(n)}"><div class="bd"><div class="tt">${esc(n)}</div><div class="sb">${isOfficer(n) ? 'Exams officer' : 'Invigilator / attendant'} · ${personSlots(n).length} slots</div></div><span class="chev">›</span></button>`).join('')}</div>
+      ${pr.length > 30 ? `<div class="muted center">${pr.length - 30} more, keep typing to narrow down</div>` : ''}`;
   };
-  $('#q').oninput = go; app.onclick = null;
+  ['input', 'keyup', 'change', 'search'].forEach(ev => $('#q').addEventListener(ev, go));
+  app.onclick = e => { const p = e.target.closest('[data-p]'), r = e.target.closest('[data-room]'); if (p) { showPerson(p.dataset.p); scrollTo(0, 0); } if (r) { showRoom(r.dataset.room); scrollTo(0, 0); } };
+  go();
 }
 let COVER_SEL = null;
 function coverForm(u) { COVER_SEL = u; viewCover(); }
