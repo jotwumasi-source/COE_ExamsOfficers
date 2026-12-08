@@ -46,7 +46,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{text-align:left
 <main id="app"><div class="card center muted">Loading…</div></main>
 <nav id="nav" class="hide"></nav>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script>
 'use strict';
 /* ---------- helpers ---------- */
@@ -69,12 +69,22 @@ const sessLabel = s => 'Session ' + s + ' · ' + fmtT(S(s)[0]) + '–' + fmtT(S(
 const now = () => (CFG.fakeNow ? new Date(CFG.fakeNow) : new Date());
 
 /* ---------- decrypt ---------- */
-async function unlock(code) {
+/* Sign-in by full name (or the admin code). Must match encrypt2.js normalisation. */
+const TITLES = new Set(['dr', 'prof', 'mr', 'mrs', 'ms', 'miss', 'ing', 'ir', 'rev', 'sir', 'madam', 'professor', 'doctor']);
+const normName = s => s.normalize('NFKD').toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(t => t.length > 1 && !TITLES.has(t)).sort().join(' ');
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function unlock(input) {
   const e = await (await fetch('data.enc?v=' + (CFG.dataVersion || 1), { cache: 'no-cache' })).json();
-  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(code.trim().toUpperCase()), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(e.salt), iterations: 200000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const isAdmin = /^\s*coe-/i.test(input), n = isAdmin ? 'admin ' + input.trim().toUpperCase() : normName(input);
+  if (!n) throw new Error('empty');
+  const id = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('coe|' + n))).slice(0, 16);
+  const w = e.keys[id]; if (!w) throw new Error('not found');
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(n), 'PBKDF2', false, ['deriveKey']);
+  const kek = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(w.salt), iterations: 150000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const K = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(w.iv) }, kek, b64(w.ct));
+  const key = await crypto.subtle.importKey('raw', K, 'AES-GCM', false, ['decrypt']);
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.iv) }, key, b64(e.ct));
-  return JSON.parse(new TextDecoder().decode(pt));
+  return { data: JSON.parse(new TextDecoder().decode(pt)), who: w.who };
 }
 
 /* ---------- schedule model (with cover overrides) ---------- */
@@ -342,14 +352,14 @@ function viewMore() {
    <h2>College Exams Office</h2><div class="card">${OFFICE().map(o => `<div class="row" style="justify-content:space-between;margin:4px 0"><div><b>${esc(o.name)}</b><br><span class="muted">${esc(o.role)}</span></div>
      <div class="row"><a class="btn sm" href="${waTo(o.phone, '')}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm" href="tel:+${esc(o.phone)}">Call</a></div></div>`).join('')}</div>
    <h2>Workload</h2><div class="card"><table><tr><th>Officer</th><th>Inv.</th><th>Floor</th><th></th></tr>${rows.map(r => `<tr${r.o === ME ? ' style="font-weight:650"' : ''}><td>${esc(r.o)}</td><td>${r.i}</td><td>${r.c}</td><td style="width:30%"><span class="bar" style="width:${Math.round(100 * (r.i + r.c) / mx)}%"></span></td></tr>`).join('')}</table></div>
-   <h2>This device</h2><div class="card"><div>Signed in as <b>${esc(ME)}</b></div><div class="row" style="margin-top:8px"><button class="btn sm" id="sw">Change name</button><button class="btn sm" id="lk">Lock app</button></div>
+   <h2>This device</h2><div class="card"><div>Signed in as <b>${esc(ME)}</b></div><div class="row" style="margin-top:8px">${/^coe-/i.test(LS.get('code', '')) ? '<button class="btn sm" id="sw">View as another officer</button>' : ''}<button class="btn sm" id="lk">Sign out of this device</button></div>
    <div class="muted" style="margin-top:8px">Add to home screen: in Chrome tap ⋮ then <i>Add to Home screen</i>; on iPhone tap Share then <i>Add to Home Screen</i>.</div>
    <div class="muted" style="margin-top:6px">Schedule source: Final Invigilation Schedule and Floor Coordinators Schedule, December 2026.</div></div>`;
   app.onclick = null;
-  $('#sw').onclick = () => { ME = ''; LS.set('me', ''); LS.set('tok', ''); render(); };
-  $('#lk').onclick = () => { LS.set('code', ''); LS.set('tok', ''); location.reload(); };
+  if ($('#sw')) $('#sw').onclick = () => { ME = ''; LS.set('me', ''); LS.set('tok', ''); render(); };
+  $('#lk').onclick = () => { LS.set('code', ''); LS.set('me', ''); LS.set('tok', ''); location.reload(); };
   const q = id => document.getElementById(id);
-  if (q('reg')) q('reg').onclick = async () => { const em = q('em').value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) return toast('Enter a valid email'); try { await api('register', { name: ME, email: em, code: LS.get('code', '') }); q('vf').classList.remove('hide'); toast('Code sent. Check your inbox (and spam).', 4000); } catch (x) { toast(x.message); } };
+  if (q('reg')) q('reg').onclick = async () => { const em = q('em').value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) return toast('Enter a valid email'); try { await api('register', { name: ME, email: em, code: D.serverCode || '' }); q('vf').classList.remove('hide'); toast('Code sent. Check your inbox (and spam).', 4000); } catch (x) { toast(x.message); } };
   if (q('ver')) q('ver').onclick = async () => { try { const j = await api('verify', { name: ME, otp: q('vc').value.trim() }); LS.set('tok', j.token); toast('Reminders on'); await syncServer(); viewMore(); } catch (x) { toast(x.message); } };
   if (q('sv')) q('sv').onclick = async () => { try { await api('prefs', { evening: q('r1').checked ? 1 : 0, hour: q('r2').checked ? 1 : 0 }); toast('Saved'); await syncServer(); } catch (x) { toast(x.message); } };
   if (q('lo')) q('lo').onclick = () => { LS.set('tok', ''); PROFILE = null; viewMore(); };
@@ -358,17 +368,21 @@ function viewMore() {
 }
 function lockScreen(err) {
   $('#nav').classList.add('hide');
-  app.innerHTML = `<div class="card"><b>Enter the access code</b><div class="muted">Shared with exams officers by the College Exams Office. You only enter it once on each device.</div>
-  <label>Access code</label><input id="ac" autocapitalize="characters" autocomplete="off" placeholder="COE-XXXXXX">${err ? `<div style="color:var(--bad);margin-top:6px">${esc(err)}</div>` : ''}
-  <div class="gap"></div><button class="btn pri" id="ub">Open</button></div>`;
-  const go = async () => { const c = $('#ac').value; $('#ub').disabled = true; $('#ub').textContent = 'Opening…'; try { D = await unlock(c); LS.set('code', c.trim().toUpperCase()); boot(); } catch (e) { lockScreen('That code did not work.'); } };
+  app.innerHTML = `<div class="card"><b>Welcome, exams officer</b><div class="muted">Type your full name as it appears on the floor coordinators schedule. Order and titles do not matter. You only do this once on each device.</div>
+  <label>Full name</label><input id="ac" autocomplete="name" autocapitalize="words" placeholder="e.g. Samuel Osah">${err ? `<div style="color:var(--bad);margin-top:6px">${esc(err)}</div>` : ''}
+  <div class="gap"></div><button class="btn pri" id="ub">Open my duties</button></div>`;
+  const go = async () => {
+    const c = $('#ac').value; if (!c.trim()) return; $('#ub').disabled = true; $('#ub').textContent = 'Opening…';
+    try { const r = await unlock(c); D = r.data; LS.set('code', c.trim()); if (r.who) { ME = r.who; LS.set('me', ME); } boot(); }
+    catch (e) { lockScreen('Name not recognised. Use your full name as on the schedule, e.g. first name, middle name and surname.'); }
+  };
   $('#ub').onclick = go; $('#ac').onkeydown = e => e.key === 'Enter' && go();
 }
 function boot() { applyOverrides(); render(); syncServer(); clearInterval(boot.t); boot.t = setInterval(() => { if (document.visibilityState === 'visible') { syncServer(); if (TAB === 'mine' || TAB === 'live') render(); } }, 60000); }
 (async () => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   const c = LS.get('code', ''); if (!c) return lockScreen();
-  try { D = await unlock(c); boot(); } catch (e) { lockScreen(); }
+  try { const r = await unlock(c); D = r.data; if (r.who && !ME) { ME = r.who; LS.set('me', ME); } boot(); } catch (e) { LS.set('code', ''); lockScreen(); }
 })();
 </script>
 </body>
