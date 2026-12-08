@@ -327,7 +327,7 @@ function viewMore() {
       <div class="row" style="margin-top:8px"><button class="btn sm" id="sv">Save</button><button class="btn sm" id="lo">Sign out of reminders</button></div>` :
       `<div class="muted">Enter your email. We send a 6-digit code to confirm it is yours.</div><label>Email</label><input id="em" type="email" placeholder="name@knust.edu.gh">
       <div class="row" style="margin-top:8px"><button class="btn pri sm" id="reg">Send code</button></div><div id="vf" class="hide"><label>Code</label><input id="vc" inputmode="numeric" maxlength="6"><div class="gap"></div><button class="btn pri sm" id="ver">Confirm</button></div>`}</div>
-   ${API && tok ? `<h2>Report an incident</h2><div class="card"><div class="muted">Malpractice, shortage of scripts, late start, absent invigilator. Goes to the Chief Exams Officer.</div>
+   ${API && tok ? `<h2>Report an incident</h2><div class="card"><div class="muted">Malpractice, shortage of scripts, late start, absent invigilator. Goes to the College Exams Officer and the Deputy.</div>
      <label>Room</label><input id="ir" placeholder="e.g. PB014"><label>What happened</label><textarea id="it" rows="3"></textarea><div class="gap"></div><button class="btn sm pri" id="is">Send report</button></div>` : ''}
    <h2>Workload</h2><div class="card"><table><tr><th>Officer</th><th>Inv.</th><th>Floor</th><th></th></tr>${rows.map(r => `<tr${r.o === ME ? ' style="font-weight:650"' : ''}><td>${esc(r.o)}</td><td>${r.i}</td><td>${r.c}</td><td style="width:30%"><span class="bar" style="width:${Math.round(100 * (r.i + r.c) / mx)}%"></span></td></tr>`).join('')}</table></div>
    <h2>This device</h2><div class="card"><div>Signed in as <b>${esc(ME)}</b></div><div class="row" style="margin-top:8px"><button class="btn sm" id="sw">Change name</button><button class="btn sm" id="lk">Lock app</button></div>
@@ -345,7 +345,7 @@ function viewMore() {
 }
 function lockScreen(err) {
   $('#nav').classList.add('hide');
-  app.innerHTML = `<div class="card"><b>Enter the access code</b><div class="muted">Shared with exams officers by the Chief Exams Officer. You only enter it once on each device.</div>
+  app.innerHTML = `<div class="card"><b>Enter the access code</b><div class="muted">Shared with exams officers by the College Exams Office. You only enter it once on each device.</div>
   <label>Access code</label><input id="ac" autocapitalize="characters" autocomplete="off" placeholder="COE-XXXXXX">${err ? `<div style="color:var(--bad);margin-top:6px">${esc(err)}</div>` : ''}
   <div class="gap"></div><button class="btn pri" id="ub">Open</button></div>`;
   const go = async () => { const c = $('#ac').value; $('#ub').disabled = true; $('#ub').textContent = 'Opening…'; try { D = await unlock(c); LS.set('code', c.trim().toUpperCase()); boot(); } catch (e) { lockScreen('That code did not work.'); } };
