@@ -141,6 +141,79 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}td,th{text-align:left
 @media (max-width:759px){.deco{display:none}}
 @media (max-width:520px){.hero .big{font-size:34px}.ttl{font-size:34px}header .pill.hide-s{display:none}}
 .verse{margin:22px 0 10px;padding:22px 22px 18px;background:var(--panel);border-left:4px solid var(--yellow);border-radius:var(--r)}.verse .vk{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--purple)}.verse blockquote{margin:10px 0 12px;font:400 23px/1.3 var(--disp);letter-spacing:-.02em;color:var(--ink)}.verse blockquote:before{content:"\201C"}.verse blockquote:after{content:"\201D"}.verse figcaption{font-weight:600;font-size:14px}.verse figcaption span{font-weight:500;color:var(--mute);margin-left:4px}.verse .vn{font-size:10.5px;line-height:1.4;color:var(--faint);margin-top:12px}.lsc{font-variant:small-caps;letter-spacing:.02em}
+body.on-cover{background:#07080b}body.on-cover header,body.on-cover nav{display:none!important}
+#cover{position:fixed;inset:0;overflow:auto;z-index:40;color:#f3efe6;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:#07080b}
+#cover canvas{position:fixed;inset:0;width:100vw;height:max(100vh,700px);z-index:0}
+#cover a{color:inherit;text-decoration:none}
+.cv-wrap{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:18px 22px 40px}
+.cv-top{display:flex;justify-content:space-between;align-items:center}
+.cv-brand{font:600 17px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}.cv-brand i{font-style:normal;font-weight:300;color:#b9b2a4}
+.cv-logo{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#ffb54a;font-size:16px}
+.cv-clk{font:500 13px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:9px 13px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);display:flex;align-items:center;gap:8px}
+.cv-clk i{width:7px;height:7px;border-radius:50%;background:#7dff9a;box-shadow:0 0 10px #7dff9a;animation:cvp 2s infinite}
+@keyframes cvp{50%{opacity:.35}}
+.cv-tick{margin-top:16px;display:flex;align-items:center;gap:0;border-radius:14px;background:rgba(18,18,22,.6);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(16px);overflow:hidden}
+.cv-tl{flex:none;display:flex;align-items:center;gap:8px;padding:11px 14px;font:600 11px/1 Inter;letter-spacing:.12em;text-transform:uppercase;color:#1a0f05;background:#ffb54a}
+.cv-tl i{width:6px;height:6px;border-radius:50%;background:#7a1d0b;animation:cvp 1.2s infinite}
+.cv-tw{overflow:hidden;flex:1;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.cv-tr{display:inline-flex;white-space:nowrap;gap:18px;padding:11px 0;font-size:13.5px;animation:cvm 90s linear infinite}
+.cv-tw:hover .cv-tr{animation-play-state:paused}
+.cv-tr a:hover{color:#ffb54a}.cv-tr em{font-style:normal;font:600 10px/1 Inter;letter-spacing:.1em;text-transform:uppercase;color:#ff7a59;margin-right:8px;padding:3px 6px;border:1px solid rgba(255,122,89,.5);border-radius:99px}
+.cv-sep{color:#ffb54a;opacity:.6;font-size:9px;align-self:center}
+@keyframes cvm{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.cv-tr{animation:none}.cv-tw{overflow-x:auto}}
+.cv-grid{display:grid;gap:18px;margin-top:22px;grid-template-columns:1fr}
+@media (min-width:980px){.cv-grid{grid-template-columns:1.05fr .95fr;grid-template-areas:"l r" "c n"}.cv-left{grid-area:l}.cv-right{grid-area:r}.cv-cal{grid-area:c}.cv-news{grid-area:n}}
+.cv-eye{font:600 11.5px/1 Inter;letter-spacing:.16em;text-transform:uppercase;color:#ffb54a}
+.cv-h1{margin:14px 0 22px;font:300 clamp(34px,5vw,60px)/1.02 "Inter Tight",Inter,sans-serif;letter-spacing:-.035em;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.cv-h1 span{display:block;color:#a79f90;margin-top:8px;font-size:.55em;letter-spacing:-.02em}
+.cv-glass{border-radius:22px;padding:20px 20px 18px;background:rgba(20,20,25,.58);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.cv-lbl{font:600 11px/1 Inter;letter-spacing:.14em;text-transform:uppercase;color:#c9c1b2}
+.cv-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:#d8d0c2}
+.cv-row a{font-size:12.5px;color:#ffb54a}
+.cv-sign p{margin:10px 0 14px;color:#b9b2a4;font-size:14px;line-height:1.45}
+.cv-sign input{width:100%;box-sizing:border-box;font:400 17px/1.2 Inter;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:15px 16px;outline:none}
+.cv-sign input::placeholder{color:#7e786d}.cv-sign input:focus{border-color:#ffb54a;box-shadow:0 0 0 4px rgba(255,181,74,.18)}
+.cv-err{color:#ff8f75;font-size:13.5px;margin-top:8px}
+.cv-go{margin-top:12px;width:100%;display:flex;justify-content:center;align-items:center;gap:8px;font:600 15.5px/1 Inter;color:#160d03;background:linear-gradient(180deg,#ffc56b,#ffa526);border:0;border-radius:14px;padding:16px;cursor:pointer;box-shadow:0 10px 30px rgba(255,165,38,.25)}
+.cv-go:hover{filter:brightness(1.06)}.cv-go:disabled{opacity:.7}
+.cv-right{display:grid;gap:18px;align-content:start}
+.cv-cd{border-radius:22px;padding:20px;color:#fff;background:linear-gradient(155deg,rgba(74,44,92,.92) 0%,rgba(158,58,104,.92) 52%,rgba(239,121,86,.92) 100%);border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 60px rgba(160,50,90,.35);backdrop-filter:blur(10px)}
+.cv-cd .cv-lbl{color:#ffe3d6}.cv-cd .cv-row{color:#ffe3d6}
+.cv-chip{font:500 12px/1 ui-monospace,Menlo,Consolas,monospace;padding:7px 10px;border-radius:99px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.2)}
+.cv-num{display:flex;align-items:flex-start;gap:6px;margin:16px 0 18px;font:200 clamp(44px,7vw,74px)/.9 "Inter Tight",Inter,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.cv-num span{display:flex;flex-direction:column}.cv-num i{font:500 10.5px/1 Inter;letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:#ffd9c9;margin-top:8px}
+.cv-num b{font-weight:200;opacity:.55}.cv-done{font-size:.8em}
+.cv-days{display:grid;grid-template-columns:repeat(5,1fr);font:500 11px/1 ui-monospace,Menlo,Consolas,monospace;color:#ffe3d6;margin-bottom:7px}
+.cv-bar{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;height:26px}
+.cv-bar>span{display:flex;justify-content:space-around;align-items:flex-end;border-bottom:1px solid rgba(255,255,255,.4);padding-bottom:3px}
+.cv-bar>span i{width:1px;height:10px;background:rgba(255,255,255,.55)}
+.cv-bar b{position:absolute;top:-4px;bottom:-5px;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 12px #fff;transition:left 1s linear}
+.cv-bar b:after{content:"";position:absolute;bottom:-4px;left:-4px;width:10px;height:10px;border-radius:50%;background:#fff}
+.cv-verse .verse{margin:0;border:1px solid rgba(255,255,255,.12);border-left:0;border-radius:22px;padding:20px;color:#eef4fb;background:linear-gradient(160deg,rgba(70,110,150,.55),rgba(22,36,58,.62));backdrop-filter:blur(18px);position:relative;overflow:hidden}
+.cv-verse .verse:before{content:"";position:absolute;right:-60px;top:-60px;width:190px;height:190px;border-radius:50%;border:1px dashed rgba(255,255,255,.22);box-shadow:inset 0 0 0 30px rgba(255,255,255,.02)}
+.cv-verse .verse .vk{color:#bcd6ef}.cv-verse .verse blockquote{color:#fff;font-weight:300;font-size:21px}
+.cv-verse .verse figcaption{color:#fff}.cv-verse .verse figcaption span{color:#bcd6ef}.cv-verse .verse .vn{color:rgba(220,232,245,.55)}
+.cv-cal ul,.cv-news ul{list-style:none;margin:12px 0 0;padding:0}
+.cv-cal li{display:grid;grid-template-columns:112px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px}
+.cv-dt{font:500 12px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#ffb54a}
+.cv-in{font:500 11.5px/1 ui-monospace,Menlo,Consolas,monospace;padding:6px 9px;border-radius:99px;background:rgba(255,255,255,.07);color:#d8d0c2;white-space:nowrap}
+.cv-in.on{background:#7dff9a;color:#06210d}
+.cv-news li a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px;line-height:1.35}
+.cv-news li a:hover .cv-nt{color:#ffb54a}
+.cv-k{font:600 10px/1 Inter;letter-spacing:.1em;text-transform:uppercase;padding:5px 7px;border-radius:6px;background:rgba(255,255,255,.08);color:#c9c1b2;min-width:74px;text-align:center}
+.cv-k.x{background:rgba(255,181,74,.18);color:#ffc56b}
+.cv-nd{font:500 11.5px/1 ui-monospace,Menlo,Consolas,monospace;color:#8f887b;white-space:nowrap}
+.cv-mute{color:#8f887b;padding:12px 0;font-size:14px}
+.cv-foot{margin-top:10px;font-size:11.5px;color:#8f887b}
+.cv-target{position:fixed;z-index:1;left:62%;top:56%;pointer-events:none}
+.cv-ring{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:radial-gradient(rgba(255,210,150,.22),transparent 70%);animation:cvr 3s ease-out infinite}
+@keyframes cvr{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.cv-pin{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 18px #ffb54a}
+.cv-lab{position:absolute;left:24px;top:-15px;white-space:nowrap;font:600 13px/1 "Inter Tight",Inter;padding:9px 13px;border-radius:99px;background:rgba(40,36,32,.7);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px)}
+.cv-lab i{font-style:normal;font-weight:400;color:#b9b2a4;margin-left:6px;font-size:12px}
+@media (max-width:979px){.cv-target{display:none}.cv-cal li{grid-template-columns:92px 1fr auto}.cv-news li a{grid-template-columns:1fr auto}.cv-k{display:none}}
+@media (max-width:520px){.cv-hs{display:none}.cv-wrap{padding:14px 14px 34px}.cv-num{gap:3px}.cv-cal li{grid-template-columns:1fr auto}.cv-dt{grid-column:1/-1;margin-bottom:-6px}}
 </style>
 </head>
 <body>
@@ -150,7 +223,7 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}td,th{text-align:left
 <nav id="nav" class="hide"></nav>
 <div class="scrim hide" id="scrim"></div><div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=9"></script>
+<script src="config.js?v=10"></script>
 <script>
 'use strict';
 /* ---------- helpers ---------- */
@@ -603,18 +676,131 @@ function verseHtml() {
   return `<figure class="verse"><div class="vk">Verse of the day</div><blockquote>${txt}</blockquote><figcaption>${v[0]} <span>NLT</span></figcaption>
   <div class="vn">Scripture quotations are taken from the Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Inc., Carol Stream, Illinois 60188. All rights reserved.</div></figure>`;
 }
+/* ---------- cover page (Perigee-inspired) ---------- */
+const EXAM_START = new Date('2026-12-09T08:15:00Z'), EXAM_END = new Date('2026-12-15T18:00:00Z');
+const EXAM_DAYS = ['2026-12-09', '2026-12-10', '2026-12-11', '2026-12-14', '2026-12-15'];
+/* KNUST 2026/2027 academic calendar, as published at knust.edu.gh/academics/20262027-academic-calendar (read 8 Dec 2026) */
+const ACAL = [
+  ['University mid-semester examinations', '2026-12-14', '2026-12-18'],
+  ['Christmas break', '2026-12-19', '2027-01-03'],
+  ['Lectures resume', '2027-01-04', '2027-01-04'],
+  ['Teaching period ends', '2027-01-22', '2027-01-22'],
+  ['First semester examinations', '2027-01-25', '2027-02-12'],
+  ['First semester ends', '2027-02-13', '2027-02-13'],
+  ['Regular congregation', '2027-02-22', '2027-02-26'],
+  ['Online registration, second semester', '2027-03-01', '2027-04-02'],
+  ['Second semester begins', '2027-03-13', '2027-03-13'],
+  ['Second semester mid-semester examinations', '2027-04-26', '2027-04-30'],
+  ['Second semester examinations', '2027-06-07', '2027-06-25'],
+  ['Special congregation', '2027-07-05', '2027-07-10']
+];
+let NEWS = null;
+const p2 = n => String(n).padStart(2, '0');
+const dmy = (s, o) => new Date(s + 'T12:00:00Z').toLocaleDateString('en-GB', Object.assign({ day: 'numeric', month: 'short', timeZone: 'UTC' }, o || {}));
+function cvCount() {
+  const t = now(), started = t >= EXAM_START, ended = t >= EXAM_END;
+  const ms = Math.max(0, EXAM_END - t), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+  let pos = 0; // playhead along the 5 exam days
+  EXAM_DAYS.forEach((dd, i) => { const a = new Date(dd + 'T08:15:00Z'), b = new Date(dd + 'T18:00:00Z'); if (t >= b) pos = i + 1; else if (t > a) pos = i + (t - a) / (b - a); });
+  const di = EXAM_DAYS.indexOf(todayStr());
+  return { ended, started, d, h, m, s, pct: 100 * pos / EXAM_DAYS.length, note: ended ? 'All papers written' : di >= 0 ? `Exam day ${di + 1} of ${EXAM_DAYS.length}` : started ? 'Between exam days' : 'First paper Wed 9 Dec, 8:15 am' };
+}
+function cvTick() {
+  const el = document.getElementById('cover'); if (!el) return;
+  const c = cvCount(), t = now(), H = t.getUTCHours();
+  const n = el.querySelector('#cvNum');
+  if (n) n.innerHTML = c.ended ? '<span class="cv-done">Complete</span>' :
+    `<span>${p2(c.d)}<i>days</i></span><b>:</b><span>${p2(c.h)}<i>hrs</i></span><b>:</b><span>${p2(c.m)}<i>min</i></span><b>:</b><span>${p2(c.s)}<i>sec</i></span>`;
+  const ph = el.querySelector('#cvPh'); if (ph) ph.style.left = c.pct + '%';
+  const no = el.querySelector('#cvNote'); if (no) no.textContent = c.note;
+  const ck = el.querySelector('#cvClk'); if (ck) ck.textContent = p2(H) + ':' + p2(t.getUTCMinutes()) + ':' + p2(t.getUTCSeconds()) + ' GMT';
+}
+setInterval(cvTick, 1000);
+function cvCal() {
+  const today = todayStr();
+  return ACAL.filter(e => e[2] >= today).slice(0, 6).map(e => {
+    const now_ = e[1] <= today, days = Math.round((new Date(e[1] + 'T00:00:00Z') - new Date(today + 'T00:00:00Z')) / 864e5);
+    return `<li><span class="cv-dt">${dmy(e[1])}${e[2] !== e[1] ? ' – ' + dmy(e[2]) : ''}</span><span class="cv-ev">${esc(e[0])}</span><span class="cv-in ${now_ ? 'on' : ''}">${now_ ? 'Now' : days === 1 ? 'Tomorrow' : 'in ' + days + ' d'}</span></li>`;
+  }).join('');
+}
+function cvNewsList() {
+  if (!NEWS) return '<li class="cv-mute">Loading KNUST news…</li>';
+  if (!NEWS.items.length) return '<li class="cv-mute">No recent items.</li>';
+  const it = NEWS.items.filter(x => x.x).concat(NEWS.items.filter(x => !x.x && x.k === 'Announcement'), NEWS.items.filter(x => !x.x && x.k !== 'Announcement')).slice(0, 7);
+  return it.map(x => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener"><span class="cv-k ${x.x ? 'x' : ''}">${x.x ? 'Academic' : esc(x.k)}</span><span class="cv-nt">${esc(x.t)}</span><span class="cv-nd">${dmy(x.d.slice(0, 10))} ↗</span></a></li>`).join('');
+}
+function cvTicker() {
+  if (!NEWS || !NEWS.items.length) return '';
+  const recent = Date.now() - 72 * 36e5, its = NEWS.items.slice(0, 10);
+  const one = its.map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener">${new Date(x.d) > recent ? '<em>New</em>' : ''}${esc(x.t)}</a>`).join('<span class="cv-sep">◆</span>');
+  return `<div class="cv-tick"><span class="cv-tl"><i></i>KNUST latest</span><div class="cv-tw"><div class="cv-tr">${one}<span class="cv-sep">◆</span>${one}</div></div></div>`;
+}
+function cvMap(cv) {
+  const c = cv.querySelector('canvas'); if (!c) return;
+  const W = c.width = innerWidth * devicePixelRatio, Hh = c.height = Math.max(innerHeight, 700) * devicePixelRatio, x = c.getContext('2d');
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const g = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+  x.fillStyle = '#07080b'; x.fillRect(0, 0, W, Hh);
+  const hubs = Array.from({ length: 26 }, () => [rnd(), 0.18 + rnd() * 0.82, 0.02 + rnd() * 0.09, 40 + rnd() * 220]);
+  hubs.push([0.62, 0.56, 0.05, 520]); // Kumasi, bright
+  hubs.forEach(([hx, hy, sp, n]) => {
+    for (let i = 0; i < n; i++) {
+      const px = (hx + g() * sp) * W, py = (hy + g() * sp * 0.55) * Hh, depth = py / Hh, r = (0.4 + rnd() * 1.4) * devicePixelRatio * (0.5 + depth);
+      x.fillStyle = `rgba(255,${150 + rnd() * 70 | 0},${40 + rnd() * 50 | 0},${(0.25 + rnd() * 0.75) * (0.35 + depth * 0.65)})`;
+      x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+    }
+  });
+  x.globalCompositeOperation = 'lighter'; x.filter = 'blur(' + 10 * devicePixelRatio + 'px)'; x.globalAlpha = .35; x.drawImage(c, 0, 0);
+  x.filter = 'none'; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  const vg = x.createLinearGradient(0, 0, 0, Hh); vg.addColorStop(0, 'rgba(7,8,11,.95)'); vg.addColorStop(.35, 'rgba(7,8,11,.35)'); vg.addColorStop(1, 'rgba(7,8,11,.55)');
+  x.fillStyle = vg; x.fillRect(0, 0, W, Hh);
+  x.strokeStyle = 'rgba(255,255,255,.14)'; x.setLineDash([2 * devicePixelRatio, 7 * devicePixelRatio]); x.lineWidth = devicePixelRatio;
+  x.beginPath(); x.ellipse(W * .55, Hh * .2, W * .7, Hh * .16, -0.08, 0, Math.PI * 2); x.stroke();
+}
 function lockScreen(err) {
-  $('#nav').classList.add('hide');
-  app.innerHTML = `<section class="hello"><div class="eyebrow">College of Engineering</div><h1 class="ttl" style="margin-top:6px">Mid-semester Invigilation and Floor Coordination Duties<br><span style="color:var(--faint)">2026/2027 Academic Year</span></h1></section><div class="card"><div class="muted">Type your full name as it appears on the floor coordinators schedule. Order and titles do not matter. You will be asked each time you open the link.</div>
-  <label>Full name</label><input id="ac" autocomplete="name" autocapitalize="words" placeholder="e.g. Samuel Osah">${err ? `<div style="color:var(--bad);margin-top:6px">${esc(err)}</div>` : ''}
-  <div class="gap"></div><button class="btn pri block" id="ub">Open my duties</button></div>${verseHtml()}`;
+  $('#nav').classList.add('hide'); document.body.classList.add('on-cover'); app.innerHTML = '';
+  const old = document.getElementById('cover'); if (old) old.remove();
+  const cv = document.createElement('div'); cv.id = 'cover';
+  const c = cvCount();
+  cv.innerHTML = `<canvas aria-hidden="true"></canvas><div class="cv-target" aria-hidden="true"><span class="cv-ring"></span><span class="cv-pin"></span><span class="cv-lab">KNUST <i>Kumasi · 6.67°N 1.57°W</i></span></div>
+  <div class="cv-wrap">
+   <div class="cv-top"><div class="cv-brand"><span class="cv-logo">◎</span>COE <i>Exam Duties</i></div><div class="cv-clk"><i></i><span id="cvClk"></span></div></div>
+   <div id="cvTick">${cvTicker()}</div>
+   <div class="cv-grid">
+    <section class="cv-left">
+     <div class="cv-eye">College of Engineering · KNUST</div>
+     <h1 class="cv-h1">Mid-semester Invigilation and Floor Coordination Duties<span>2026/2027 Academic Year</span></h1>
+     <div class="cv-glass cv-sign"><div class="cv-lbl">Sign in</div><p>Type your full name as it appears on the floor coordinators schedule. Order and titles do not matter.</p>
+      <input id="ac" autocomplete="name" autocapitalize="words" placeholder="e.g. Samuel Osah">${err ? `<div class="cv-err">${esc(err)}</div>` : ''}
+      <button class="cv-go" id="ub">Open my duties <span>↗</span></button></div>
+    </section>
+    <section class="cv-right">
+     <div class="cv-cd"><div class="cv-row"><span class="cv-lbl">Exams end in</span><span class="cv-chip">Tue 15 Dec · 6:00 pm</span></div>
+      <div class="cv-num" id="cvNum"></div>
+      <div class="cv-tl2"><div class="cv-days">${EXAM_DAYS.map(d => `<span>${new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })} ${+d.slice(8)}</span>`).join('')}</div>
+       <div class="cv-bar">${EXAM_DAYS.map(() => '<span>' + '<i></i>'.repeat(6) + '</span>').join('')}<b id="cvPh" style="left:${c.pct}%"></b></div></div>
+      <div class="cv-row" style="margin-top:12px"><span id="cvNote">${c.note}</span><span class="cv-hs">5 days · 6 sessions a day</span></div></div>
+     <div class="cv-verse">${verseHtml()}</div>
+    </section>
+    <section class="cv-glass cv-cal"><div class="cv-row"><span class="cv-lbl">Academic calendar</span><a href="https://www.knust.edu.gh/academics/20262027-academic-calendar" target="_blank" rel="noopener">knust.edu.gh ↗</a></div><ul>${cvCal()}</ul>
+     <div class="cv-foot">No supplementary examinations for 2026/2027, per the university calendar.</div></section>
+    <section class="cv-glass cv-news"><div class="cv-row"><span class="cv-lbl">Announcements &amp; news</span><a href="https://www.knust.edu.gh/announcements" target="_blank" rel="noopener">All ↗</a></div><ul id="cvNews">${cvNewsList()}</ul>
+     <div class="cv-foot" id="cvUpd">${NEWS ? 'From knust.edu.gh · updated ' + new Date(NEWS.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' GMT' : ''}</div></section>
+   </div>
+  </div>`;
+  document.body.appendChild(cv); cvMap(cv); cvTick();
+  if (!NEWS) fetch('news.json?t=' + Date.now()).then(r => r.json()).then(j => { NEWS = j; if (document.getElementById('cover')) {
+    $('#cvTick').innerHTML = cvTicker(); $('#cvNews').innerHTML = cvNewsList();
+    $('#cvUpd').textContent = 'From knust.edu.gh · updated ' + new Date(NEWS.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' GMT'; } }).catch(() => { const n = $('#cvNews'); if (n) n.innerHTML = '<li class="cv-mute">News unavailable offline.</li>'; });
   const go = async () => {
-    const c = $('#ac').value; if (!c.trim()) return; $('#ub').disabled = true; $('#ub').textContent = 'Opening…';
-    try { const r = await unlock(c); D = r.data; SS.set('code', c.trim()); ME = r.who || ''; SS.set('me', ME); TAB = 'mine'; LS.set('tab', TAB); boot(); }
-    catch (e) { lockScreen('Name not recognised. Use your full name as on the schedule, e.g. first name, middle name and surname.'); }
+    const v = $('#ac').value; if (!v.trim()) return; $('#ub').disabled = true; $('#ub').firstChild.textContent = 'Opening… ';
+    try { const r = await unlock(v); D = r.data; SS.set('code', v.trim()); ME = r.who || ''; SS.set('me', ME); TAB = 'mine'; LS.set('tab', TAB); leaveCover(); boot(); }
+    catch (e) { lockScreen('Name not recognised. Use your full name as on the schedule, e.g. first name, middle name and surname.'); setTimeout(() => $('#ac') && $('#ac').focus(), 50); }
   };
   $('#ub').onclick = go; $('#ac').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
 }
+function leaveCover() { const c = document.getElementById('cover'); if (c) c.remove(); document.body.classList.remove('on-cover'); }
+addEventListener('resize', () => { const c = document.getElementById('cover'); if (c) cvMap(c); });
 function boot() { applyOverrides(); render(); syncServer(); clearInterval(boot.t); boot.t = setInterval(() => { if (document.visibilityState === 'visible') { syncServer(); if (TAB === 'mine' || TAB === 'live') render(); } }, 60000); }
 (async () => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
