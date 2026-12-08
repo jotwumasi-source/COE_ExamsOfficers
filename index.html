@@ -255,9 +255,11 @@ function viewLive() {
    <input id="lf" placeholder="Filter by name or room" style="margin-top:8px"></div>` +
     (fl.length ? '' : `<div class="card muted">No floor coordinators are scheduled for session ${sel.s}. Rooms in use are listed below.</div>`) +
     fl.map(f => `<div class="card lv"><div class="row" style="justify-content:space-between"><b>${esc(f.rooms.join(' / '))}</b><span class="chip ${f.coord === ME ? 'me' : ''}">${esc(f.coord)}${f.cover ? ' (covering)' : ''}</span></div>
-     <table style="margin-top:6px">${roomsOfFloor(f).map(roomRow).join('')}</table></div>`).join('') +
+     <table style="margin-top:6px">${roomsOfFloor(f).map(roomRow).join('')}</table>
+     ${f.coord === ME ? `<div class="row" style="margin-top:8px"><span class="muted">Problem on your floor?</span>${officeBtns('fl' + FLOORS.indexOf(f))}</div>` : ''}</div>`).join('') +
     (loose.length ? `<h2>Rooms without a floor coordinator</h2><div class="card lv"><table>${loose.map(roomRow).join('')}</table></div>` : '') +
     (API ? '<div class="muted center">✓ = checked in on the app</div>' : '');
+  fl.filter(f => f.coord === ME).forEach(f => bindOffice('fl' + FLOORS.indexOf(f), () => `Floor ${f.rooms.join(' / ')}, ${fmtDay(f.d)}, ${sessLabel(f.s)}:\n[describe the problem, e.g. invigilator absent in room …]\n— ${ME} (floor coordinator)`));
   $('#pd').onchange = e => { LSEL = { d: e.target.value, s: sel.s }; viewLive(); };
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { LSEL = { d: sel.d, s: +b.dataset.s }; viewLive(); });
   $('#lf').oninput = e => { const q = e.target.value.toLowerCase(); app.querySelectorAll('.lv').forEach(c => c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none'); };
@@ -294,7 +296,8 @@ function viewCover() {
    <div class="muted" style="font-size:12px">(n) = total duties, for fairness.</div>
    <label>Reason (optional, shown to colleagues)</label><input id="why" maxlength="140" placeholder="e.g. clashing faculty meeting">
    <div class="row" style="margin-top:10px">${API && LS.get('tok', '') ? `<button class="btn pri" id="send">Ask free officers by email</button>` : ''}
-   <button class="btn ${API && LS.get('tok', '') ? '' : 'pri'}" id="wa">Share on WhatsApp</button><button class="btn" id="cp">Copy message</button></div>
+   <button class="btn ${API && LS.get('tok', '') ? '' : 'pri'}" id="wa">Share on WhatsApp (group or person)</button><button class="btn" id="cp">Copy message</button></div>
+   <label>Tell the College Exams Office</label><div class="row">${officeBtns('cov')}</div>
    ${API && !LS.get('tok', '') ? '<div class="muted" style="margin-top:6px">Turn on email reminders under More to send requests from the app.</div>' : ''}` : ''}</div>` +
     (API ? `<h2>Open requests</h2>` + (open.length ? open.map(r => `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(r.from)}</b><span class="muted">${fmtDay(r.d)} S${r.s}</span></div>
      <div>${esc(r.title)}</div>${r.reason ? `<div class="muted">“${esc(r.reason)}”</div>` : ''}
@@ -305,6 +308,7 @@ function viewCover() {
   if (u) {
     $('#wa').onclick = () => open_('https://wa.me/?text=' + encodeURIComponent(msg()));
     $('#cp').onclick = () => { navigator.clipboard.writeText(msg()); toast('Copied'); };
+    bindOffice('cov', msg);
     const sb = $('#send'); if (sb) sb.onclick = async () => { sb.disabled = true; try { const j = await api('request', { d: u.d, s: u.s, kind: u.kind, room: u.room || '', rooms: u.rooms ? u.rooms.join('/') : '', reason: $('#why').value }); toast('Request sent to ' + j.notified + ' free officers.'); COVER_SEL = null; await syncServer(); } catch (x) { toast('Failed: ' + x.message); sb.disabled = false; } };
   }
   app.onclick = async e => {
@@ -316,6 +320,11 @@ function viewCover() {
   };
 }
 const open_ = u => window.open(u, '_blank', 'noopener');
+/* one-tap WhatsApp to the College Exams Office (officer taps Send in WhatsApp) */
+const OFFICE = () => D.office || [];
+const waTo = (phone, text) => 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text);
+function officeBtns(id) { return OFFICE().map((o, i) => `<button class="btn sm wa" data-wa="${id}" data-i="${i}" style="border-color:#25d366">WhatsApp ${esc(o.name)}</button>`).join(''); }
+function bindOffice(id, msgFn) { app.querySelectorAll(`[data-wa="${id}"]`).forEach(b => b.onclick = ev => { ev.stopPropagation(); const m = msgFn(); if (m) open_(waTo(OFFICE()[+b.dataset.i].phone, m)); }); }
 function viewMore() {
   const rows = D.officers.map(o => { const l = dutiesOf(o); return { o, i: l.filter(u => u.kind === 'inv').length, c: l.filter(u => u.kind === 'crd').length }; }).sort((a, b) => (b.i + b.c) - (a.i + a.c));
   const mx = Math.max(...rows.map(r => r.i + r.c));
@@ -327,8 +336,11 @@ function viewMore() {
       <div class="row" style="margin-top:8px"><button class="btn sm" id="sv">Save</button><button class="btn sm" id="lo">Sign out of reminders</button></div>` :
       `<div class="muted">Enter your email. We send a 6-digit code to confirm it is yours.</div><label>Email</label><input id="em" type="email" placeholder="name@knust.edu.gh">
       <div class="row" style="margin-top:8px"><button class="btn pri sm" id="reg">Send code</button></div><div id="vf" class="hide"><label>Code</label><input id="vc" inputmode="numeric" maxlength="6"><div class="gap"></div><button class="btn pri sm" id="ver">Confirm</button></div>`}</div>
-   ${API && tok ? `<h2>Report an incident</h2><div class="card"><div class="muted">Malpractice, shortage of scripts, late start, absent invigilator. Goes to the College Exams Officer and the Deputy.</div>
-     <label>Room</label><input id="ir" placeholder="e.g. PB014"><label>What happened</label><textarea id="it" rows="3"></textarea><div class="gap"></div><button class="btn sm pri" id="is">Send report</button></div>` : ''}
+   <h2>Report an incident</h2><div class="card"><div class="muted">Malpractice, shortage of scripts, late start, absent invigilator. Goes to the College Exams Officer and the Deputy.</div>
+     <label>Room</label><input id="ir" placeholder="e.g. PB014"><label>What happened</label><textarea id="it" rows="3"></textarea>
+     <div class="row" style="margin-top:8px">${officeBtns('inc')}${API && tok ? '<button class="btn sm" id="is">Also log by email</button>' : ''}</div></div>
+   <h2>College Exams Office</h2><div class="card">${OFFICE().map(o => `<div class="row" style="justify-content:space-between;margin:4px 0"><div><b>${esc(o.name)}</b><br><span class="muted">${esc(o.role)}</span></div>
+     <div class="row"><a class="btn sm" href="${waTo(o.phone, '')}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm" href="tel:+${esc(o.phone)}">Call</a></div></div>`).join('')}</div>
    <h2>Workload</h2><div class="card"><table><tr><th>Officer</th><th>Inv.</th><th>Floor</th><th></th></tr>${rows.map(r => `<tr${r.o === ME ? ' style="font-weight:650"' : ''}><td>${esc(r.o)}</td><td>${r.i}</td><td>${r.c}</td><td style="width:30%"><span class="bar" style="width:${Math.round(100 * (r.i + r.c) / mx)}%"></span></td></tr>`).join('')}</table></div>
    <h2>This device</h2><div class="card"><div>Signed in as <b>${esc(ME)}</b></div><div class="row" style="margin-top:8px"><button class="btn sm" id="sw">Change name</button><button class="btn sm" id="lk">Lock app</button></div>
    <div class="muted" style="margin-top:8px">Add to home screen: in Chrome tap ⋮ then <i>Add to Home screen</i>; on iPhone tap Share then <i>Add to Home Screen</i>.</div>
@@ -341,6 +353,7 @@ function viewMore() {
   if (q('ver')) q('ver').onclick = async () => { try { const j = await api('verify', { name: ME, otp: q('vc').value.trim() }); LS.set('tok', j.token); toast('Reminders on'); await syncServer(); viewMore(); } catch (x) { toast(x.message); } };
   if (q('sv')) q('sv').onclick = async () => { try { await api('prefs', { evening: q('r1').checked ? 1 : 0, hour: q('r2').checked ? 1 : 0 }); toast('Saved'); await syncServer(); } catch (x) { toast(x.message); } };
   if (q('lo')) q('lo').onclick = () => { LS.set('tok', ''); PROFILE = null; viewMore(); };
+  bindOffice('inc', () => { const t = q('it').value.trim(); if (t.length < 5) { toast('Describe what happened'); return ''; } const c = currentSlot(); return `EXAM INCIDENT\n${fmtDay(c.d)}, ${sessLabel(c.s)}\nRoom: ${q('ir').value || 'not given'}\n${t}\n— ${ME}`; });
   if (q('is')) q('is').onclick = async () => { const c = currentSlot(); try { await api('incident', { d: c.d, s: c.s, room: q('ir').value, text: q('it').value }); toast('Report sent'); q('it').value = ''; } catch (x) { toast(x.message); } };
 }
 function lockScreen(err) {
