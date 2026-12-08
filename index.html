@@ -223,7 +223,7 @@ body.on-cover{background:#07080b}body.on-cover header,body.on-cover nav{display:
 <nav id="nav" class="hide"></nav>
 <div class="scrim hide" id="scrim"></div><div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=10"></script>
+<script src="config.js?v=11"></script>
 <script>
 'use strict';
 /* ---------- helpers ---------- */
@@ -804,8 +804,8 @@ addEventListener('resize', () => { const c = document.getElementById('cover'); i
 function boot() { applyOverrides(); render(); syncServer(); clearInterval(boot.t); boot.t = setInterval(() => { if (document.visibilityState === 'visible') { syncServer(); if (TAB === 'mine' || TAB === 'live') render(); } }, 60000); }
 (async () => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
-  const c = SS.get('code', ''); if (!c) return lockScreen();
-  try { const r = await unlock(c); D = r.data; if (r.who) { ME = r.who; SS.set('me', ME); } boot(); } catch (e) { SS.set('code', ''); lockScreen(); }
+  // PI rule: every visit to the link starts at the front page and asks for the full name
+  SS.set('code', ''); SS.set('me', ''); lockScreen();
 })();
 </script>
 </body>
