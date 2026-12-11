@@ -1,7 +1,42 @@
 {
-"updated": "2026-12-10T10:20Z",
+"updated": "2026-12-11T05:47Z",
 "source": "https://www.knust.edu.gh/",
 "items": [
+{
+"t": "KNUST and Amsterdam Researchers Explore Joint Research on Decolonisation",
+"u": "https://www.knust.edu.gh/news/news-items/knust-and-amsterdam-researchers-explore-joint-research-decolonisation",
+"d": "2026-12-10T21:46Z",
+"k": "News",
+"x": false
+},
+{
+"t": "“Food Must Not Only Be Sufficient; It Must Be Safe” –Professor Osei Akoto Calls for Stronger Pesticide Regulation",
+"u": "https://www.knust.edu.gh/news/news-items/food-must-not-only-be-sufficient-it-must-be-safe-professor-osei-akoto-calls-stronger-pesticide-regulation",
+"d": "2026-12-10T21:37Z",
+"k": "News",
+"x": false
+},
+{
+"t": "SSAK-KNUST Swears in New Executive Committee",
+"u": "https://www.knust.edu.gh/news/news-items/ssak-knust-swears-new-executive-committee",
+"d": "2026-12-10T21:24Z",
+"k": "News",
+"x": false
+},
+{
+"t": "UBA Donates GH₵50,000 to KNUST",
+"u": "https://www.knust.edu.gh/news/news-items/uba-donates-gh50000-knust",
+"d": "2026-12-10T15:05Z",
+"k": "News",
+"x": false
+},
+{
+"t": "Professorial Inaugural Lecture by Professor Osei Akoto",
+"u": "https://www.knust.edu.gh/video/professorial-inaugural-lecture-professor-osei-akoto",
+"d": "2026-12-10T14:27Z",
+"k": "News",
+"x": true
+},
 {
 "t": "KNUST’s Professor Edward Appiah Inducted into Africa’s Design Hall of Fame",
 "u": "https://www.knust.edu.gh/news/news-items/knusts-professor-edward-appiah-inducted-africas-design-hall-fame",
@@ -31,13 +66,6 @@
 "x": false
 },
 {
-"t": "KNUST School of Business Hosts Seminar on Starting and Growing a Business",
-"u": "https://www.knust.edu.gh/news/news-items/knust-school-business-hosts-seminar-starting-and-growing-business",
-"d": "2026-12-08T17:24Z",
-"k": "News",
-"x": false
-},
-{
 "t": "KNUST Students Win 2026 GBSN Challenge with Plan to Improve Plastic Waste Collection in Ghana",
 "u": "https://www.knust.edu.gh/news/news-items/knust-students-win-2026-gbsn-challenge-plan-improve-plastic-waste-collection-ghana",
 "d": "2026-12-08T17:11Z",
@@ -48,27 +76,6 @@
 "t": "Professor Christian Agyare Honoured for Championing Teamwork in Healthcare",
 "u": "https://www.knust.edu.gh/news/news-items/professor-christian-agyare-honoured-championing-teamwork-healthcare",
 "d": "2026-12-08T16:35Z",
-"k": "News",
-"x": false
-},
-{
-"t": "KNUST Welcomes University of Rwanda Delegation for Mutual Learning and Collaboration",
-"u": "https://www.knust.edu.gh/news/news-items/knust-welcomes-university-rwanda-delegation-mutual-learning-and-collaboration",
-"d": "2026-12-08T16:21Z",
-"k": "News",
-"x": false
-},
-{
-"t": "KNUST, Boeing Explore Collaboration to Strengthen Aerospace Engineering Programme",
-"u": "https://www.knust.edu.gh/news/news-items/knust-boeing-explore-collaboration-strengthen-aerospace-engineering-programme",
-"d": "2026-12-08T15:53Z",
-"k": "News",
-"x": false
-},
-{
-"t": "KNUST Alumni Association Mentorship Programme Reaches 1,450 Pupils in Mamfe and Nearby Communities",
-"u": "https://www.knust.edu.gh/news/news-items/knust-alumni-association-mentorship-programme-reaches-1450-pupils-mamfe-and-nearby-communities",
-"d": "2026-12-04T17:27Z",
 "k": "News",
 "x": false
 },
@@ -111,20 +118,6 @@
 "t": "Call for Applications for Scholarships - MPhil. Opportunities in Climate Change, Health and Policy",
 "u": "https://www.knust.edu.gh/announcements/general/call-applications-scholarships-mphil-opportunities-climate-change-health-and-policy",
 "d": "2026-11-25T16:07Z",
-"k": "Announcement",
-"x": false
-},
-{
-"t": "Professorial Inaugural Lecture by Professor Osei Akoto",
-"u": "https://www.knust.edu.gh/node/6567",
-"d": "2026-11-19T17:04Z",
-"k": "News",
-"x": true
-},
-{
-"t": "Call for Applications for the Educational Pathways International (EPI) Scholarship for the 2026/2027 Academic Year",
-"u": "https://www.knust.edu.gh/announcements/general/call-applications-educational-pathways-international-epi-scholarship-20262027-academic-year",
-"d": "2026-11-12T16:56Z",
 "k": "Announcement",
 "x": false
 }
