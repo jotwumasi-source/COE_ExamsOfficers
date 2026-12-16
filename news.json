@@ -1,7 +1,28 @@
 {
-"updated": "2026-12-15T11:22Z",
+"updated": "2026-12-16T05:52Z",
 "source": "https://www.knust.edu.gh/",
 "items": [
+{
+"t": "KNUST Vice-Chancellor Inducted as Fellow of the African Academy of Sciences",
+"u": "https://www.knust.edu.gh/news/news-items/knust-vice-chancellor-inducted-fellow-african-academy-sciences",
+"d": "2026-12-15T19:06Z",
+"k": "News",
+"x": false
+},
+{
+"t": "KNUST, KOICA and US CDC Explore Opportunities to Strengthen Global Health Security",
+"u": "https://www.knust.edu.gh/news/news-items/knust-koica-and-us-cdc-explore-opportunities-strengthen-global-health-security",
+"d": "2026-12-15T12:26Z",
+"k": "News",
+"x": false
+},
+{
+"t": "Call for Admission: Graduate Entry Veterinary Medicine Programme",
+"u": "https://www.knust.edu.gh/announcements/general/call-admission-graduate-entry-veterinary-medicine-programme",
+"d": "2026-12-15T11:25Z",
+"k": "Announcement",
+"x": true
+},
 {
 "t": "Call for Admission: Graduate Entry Medical Programme",
 "u": "https://www.knust.edu.gh/announcements/general/call-admission-graduate-entry-medical-programme",
@@ -66,23 +87,9 @@
 "x": false
 },
 {
-"t": "KNUST and Amsterdam Researchers Explore Joint Research on Decolonisation",
-"u": "https://www.knust.edu.gh/news/news-items/knust-and-amsterdam-researchers-explore-joint-research-decolonisation",
-"d": "2026-12-10T21:46Z",
-"k": "News",
-"x": false
-},
-{
 "t": "“Food Must Not Only Be Sufficient; It Must Be Safe” –Professor Osei Akoto Calls for Stronger Pesticide Regulation",
 "u": "https://www.knust.edu.gh/news/news-items/food-must-not-only-be-sufficient-it-must-be-safe-professor-osei-akoto-calls-stronger-pesticide-regulation",
 "d": "2026-12-10T21:37Z",
-"k": "News",
-"x": false
-},
-{
-"t": "SSAK-KNUST Swears in New Executive Committee",
-"u": "https://www.knust.edu.gh/news/news-items/ssak-knust-swears-new-executive-committee",
-"d": "2026-12-10T21:24Z",
 "k": "News",
 "x": false
 },
@@ -125,13 +132,6 @@
 "t": "Call for Applications for Scholarships - PhD Opportunities in Climate Change, Health and Policy",
 "u": "https://www.knust.edu.gh/announcements/general/call-applications-scholarships-phd-opportunities-climate-change-health-and-policy",
 "d": "2026-11-25T16:28Z",
-"k": "Announcement",
-"x": false
-},
-{
-"t": "Call for Applications for Scholarships - MPhil. Opportunities in Climate Change, Health and Policy",
-"u": "https://www.knust.edu.gh/announcements/general/call-applications-scholarships-mphil-opportunities-climate-change-health-and-policy",
-"d": "2026-11-25T16:07Z",
 "k": "Announcement",
 "x": false
 }
